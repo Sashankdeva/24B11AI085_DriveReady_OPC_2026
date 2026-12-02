@@ -1,0 +1,11 @@
+question,must_include
+How much is an oil change?,1500
+How much does a car wash cost?,500
+What is the price of a basic inspection?,800
+Is the garage open on Sunday?,Sunday
+What time does the garage open?,09:00
+Can I book a 2 PM appointment on Monday?,14:00
+Who has to approve a booking?,owner
+What should I bring for drop-off?,reference
+What car detail should I supply when booking?,model
+How do I cancel an approved booking?,owner

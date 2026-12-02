@@ -1,0 +1,15 @@
+hours | The garage opens Monday to Saturday from 09:00 to 17:00.
+sunday | The garage is closed on Sundays.
+oil-change-price | The sample price for an oil change is Rs 1500.
+wash-price | The sample price for a car wash is Rs 500.
+inspection-price | The sample price for a basic inspection is Rs 800.
+booking-times | The garage offers three appointment times: 09:00, 11:00, and 14:00.
+slot-availability | Each date and time can hold one confirmed appointment. Reception checks the schedule before offering approval.
+car-details | Provide your name, car model, requested service, date, and preferred time when booking.
+approval | The garage owner reviews each booking before it is confirmed and saved.
+declined-bookings | A declined booking leaves the requested slot open.
+confirmation | After approval and a successful save, Operations returns a booking reference.
+drop-off | For drop-off, bring your car and your booking reference to reception at the confirmed appointment time.
+cancellation | To cancel a confirmed booking, contact the garage owner.
+rescheduling | Contact reception to request a new time for a confirmed appointment.
+unlisted-services | For repairs or services outside the listed menu, such as painting, AC or tyres, ask the garage owner directly.

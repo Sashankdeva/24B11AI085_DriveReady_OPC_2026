@@ -1,0 +1,8 @@
+.venv/
+.env
+credentials.json
+__pycache__/
+*.log
+data/
+.claude/
+.ipynb_checkpoints/
