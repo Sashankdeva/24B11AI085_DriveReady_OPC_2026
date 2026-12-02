@@ -1,16 +1,16 @@
 question,must_include,passed,answer
 How much is an oil change?,1500,True,An oil change costs Rs 1500.
 How much does a car wash cost?,500,True,A car wash costs Rs 500.
-What is the price of a basic inspection?,800,True,The basic inspection costs Rs 800.
+What is the price of a basic inspection?,800,True,The price of a basic inspection is Rs 800.
 Is the garage open on Sunday?,Sunday,True,The garage is closed on Sundays. [sunday]
 What time does the garage open?,09:00,True,The garage opens Monday to Saturday from 09:00 to 17:00. [hours]
-Can I book a 2 PM appointment on Monday?,14:00,True,"We have a 14:00 slot on Monday, 7 Dec 2026. Let me check the schedule and get the owner’s approval before confirming. [booking-times] [slot-availability]"
+Can I book a 2 PM appointment on Monday?,14:00,False,"The 2 PM slot on Monday 9 Dec is open. To request it, please give your name, car model, the service you want, the date and the time. The owner will need to approve before it’s confirmed. [car-details]"
 Who has to approve a booking?,owner,True,The garage owner reviews each booking before it is confirmed and saved. [approval]
-What should I bring for drop-off?,reference,True,"For drop‑off, bring your car and your booking reference to reception at the confirmed appointment time. [drop-off]"
-What car detail should I supply when booking?,model,False,I’ll check with the owner.
-How do I cancel an approved booking?,owner,True,"To cancel a confirmed booking, please contact the garage owner directly. [cancellation]"
-Do you work on Sundays?,closed,True,The garage is closed on Sundays. [sunday]
+What should I bring for drop-off?,reference,True,Bring your car and your booking reference to reception at the confirmed appointment time. [drop-off]
+What car detail should I supply when booking?,model,True,"You need to give your name, car model, the service you want, the date, and your preferred time when you book. [car-details]"
+How do I cancel an approved booking?,owner,True,"To cancel a confirmed booking, please contact the garage owner. [cancellation]"
+Do you work on Sundays?,closed,True,We’re closed on Sundays. [sunday]
 Who approves my booking?,owner,True,The garage owner reviews each booking before it is confirmed and saved. [approval]
-What happens to my slot if the owner declines my booking?,open,True,"If the owner declines your booking, the requested slot remains open for others to book. [declined-bookings]"
-How do I move my appointment to another time?,reception,True,"To change your appointment, contact reception and ask for a new time. They’ll check the schedule and propose an available slot before confirming the change. [rescheduling]"
-Can you repaint my whole car?,owner,True,I’ll check with the owner about that.
+What happens to my slot if the owner declines my booking?,open,True,"A declined booking leaves the requested slot open, making it available for other customers. [declined-bookings]"
+How do I move my appointment to another time?,reception,True,"To change your appointment, contact reception with your booking reference and ask for a new time. They’ll check the schedule and arrange the reschedule for you. [rescheduling]"
+Can you repaint my whole car?,owner,True,"I’m sorry, we don’t offer car repainting as a service. I’ll check with the owner."

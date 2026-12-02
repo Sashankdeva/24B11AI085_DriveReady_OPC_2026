@@ -29,7 +29,9 @@ flowchart TD
 
 A question reaches **question**, a complete booking reaches **booking** and becomes a draft for the owner, an incomplete booking asks for its missing details, and an unrelated message reaches **other**.
 
-**Saved run:** **4/4** routes correct. The 9 am booking became a draft for the owner, and the incomplete one asked for its details. The graph picture is saved in the notebook.
+**Earlier run:** **4/4** routes correct. The 9 am booking became a draft for the owner, and the incomplete one asked for its details. The graph picture is saved in the notebook.
+
+**The notebook's saved outputs** come from a later re-run, which hit Groq's free daily limit (200,000 tokens) at the third branch test. The first two routes are correct in it (question → answer, booking → draft for the owner), and the third test shows a `RateLimitError`. Re-running the notebook once the limit resets fills in the rest.
 
 ## Files
 

@@ -20,7 +20,14 @@ Let the agent look things up and remember each customer. The 15 garage facts go 
 - Free pickup isn't in the facts, so the agent doesn't invent it.
 - The sign-off target is **80%**.
 
-**Saved run:** **Sign-off 13/15 = 87%** (target 80%). The two failures: the agent asked *which* Monday instead of naming 14:00, and it said the declined slot is "released and available" where the test expects "open". The memory threads and the uncovered-question check behaved as expected.
+**Saved run:** **Sign-off 14/15 = 93%** (target 80%). The one failure is "Can I book a 2 PM appointment on Monday?": the agent wrote "2 PM" where the test expects "14:00", and it called next Monday the 9th instead of the 7th. A fix would be a rule to write times as 24-hour HH:MM and a list of the next seven dates in the prompt, so the model doesn't have to work out weekdays.
+
+An earlier run scored 13/15. The rules added since then:
+- a weekday name means the next such date;
+- answer policies in the policy's own words;
+- `search_faq` takes the customer's whole question, with a 0.7 distance cut-off.
+
+The memory threads and the uncovered-question check behaved as expected.
 
 ## Files
 

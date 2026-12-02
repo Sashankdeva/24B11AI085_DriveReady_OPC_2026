@@ -12,7 +12,7 @@ An AI front desk for a car garage, built over Days 1–9 of the One Person Compa
 | [Day-2](Day-2) | Prompts, memory, JSON | Catalogue dict, chat with `MAX_TURNS`, few-shot classifier, `json.loads` in `try/except` | classifier 5/5 |
 | [Day-3](Day-3) | LangChain | `prompt \| llm \| parser` with history, `tests.csv`, improve and temperature experiments | tests 10/10 |
 | [Day-4](Day-4) | Tools, Pydantic, Sheets | `@tool`s, 5 messy messages → `Booking`, trace, `tool1` experiment, `log_booking` to Google Sheets | 3/5 messages became valid bookings, the sheet row was saved |
-| [Day-5](Day-5) | Memory and RAG | Chroma + `search_faq`, checkpointer with two threads, sign-off | sign-off 13/15 (87%) |
+| [Day-5](Day-5) | Memory and RAG | Chroma + `search_faq`, checkpointer with two threads, sign-off | sign-off 14/15 (93%) |
 | [Day-6](Day-6) | LangGraph | `Literal` classifier, 4 nodes + 1 conditional edge, graph picture, streamed branch tests | 4/4 routes correct |
 | [Day-7](Day-7) | Owner approval | VS Code project, Reception → owner approval → Operations or decline | owner tests 4/4 |
 | [Day-8](Day-8) | Supervisor | Three roles under a supervisor, invoice, `team.log`, the five owner tests | sign-off 5/5 |
