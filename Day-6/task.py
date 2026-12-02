@@ -33,11 +33,12 @@ else:  # VS Code / terminal: read the project's .env (never printed, never commi
     from dotenv import find_dotenv, load_dotenv
     load_dotenv(find_dotenv(usecwd=True))
 assert os.getenv("GROQ_API_KEY"), "Add GROQ_API_KEY to Colab Secrets or to the project's .env"
-MODEL = "openai/gpt-oss-120b"
+MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 from langchain_groq import ChatGroq
 
 llm = ChatGroq(model=MODEL, temperature=0.2, max_retries=6)  # retries wait out Groq's per-minute limit
+print("Model:", MODEL)
 
 from datetime import date, timedelta
 

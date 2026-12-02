@@ -29,9 +29,9 @@ flowchart TD
 
 A question reaches **question**, a complete booking reaches **booking** and becomes a draft for the owner, an incomplete booking asks for its missing details, and an unrelated message reaches **other**.
 
-**Earlier run:** **4/4** routes correct. The 9 am booking became a draft for the owner, and the incomplete one asked for its details. The graph picture is saved in the notebook.
+**Saved run:** **4/4** routes correct. The 9 am booking became a draft for the owner, the incomplete one asked for its details, and the cricket question got the polite "I can help with…" reply. The graph picture is saved in the notebook.
 
-**The notebook's saved outputs** come from a later re-run, which hit Groq's free daily limit (200,000 tokens) at the third branch test. The first two routes are correct in it (question → answer, booking → draft for the owner), and the third test shows a `RateLimitError`. Re-running the notebook once the limit resets fills in the rest.
+**Model:** the saved outputs come from **`openai/gpt-oss-20b`**, not the `openai/gpt-oss-120b` used on the other days. The re-run on 120b hit Groq's free daily limit (200,000 tokens) at the third test, and 20b has its own separate limit. An earlier run on 120b also scored 4/4. The notebook reads `GROQ_MODEL` and uses 120b when it isn't set, and its first output line shows which model ran.
 
 ## Files
 
