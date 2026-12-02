@@ -1,4 +1,4 @@
-"""Day 9 offline test: drive bot.py's handlers with fake Telegram messages and buttons.
+r"""Day 9 offline test: drive bot.py's handlers with fake Telegram messages and buttons.
 No network, no model, no real Sheet or email: bookings go to a throwaway database and CSV.
 
     ..\.venv\Scripts\python.exe offline_test.py
