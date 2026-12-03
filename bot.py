@@ -17,7 +17,7 @@ from telegram import BotCommand, InlineKeyboardButton, InlineKeyboardMarkup, Men
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, filters
 
 from app import ROOT, garage_model
-from team import build_team, owner_brief
+from team import BookingMemory, build_team, owner_brief
 from tools import SERVICES, SLOTS, free_slots
 
 load_dotenv(ROOT / ".env")
@@ -31,6 +31,7 @@ OWNER_CHAT_ID = int(_owner) if _owner.lstrip("-").isdigit() else 0  # from /myid
 DATABASE = ROOT / "data" / "garage.sqlite3"
 graph = build_team(DATABASE, garage_model(), connect=True)
 pending: dict[str, int] = {}  # reference (= thread id) -> the customer's chat id
+memory = BookingMemory()  # chat id -> an unfinished booking, so the next message can complete it
 HELP = ("Ask me about services, prices, times or policies, or ask to book in your own words.\n\n"
         "/menu - services and prices\n"
         "/times - free times for the next few days (or /times YYYY-MM-DD)\n"
@@ -87,6 +88,7 @@ def run_team(payload, reference: str) -> dict:
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     log.info("telegram: /start or /help")
+    memory.forget(update.effective_chat.id)
     await update.message.reply_text("Hi! I'm the Garage Desk helper.\n" + HELP)
 
 
@@ -129,6 +131,8 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if not text.strip() or text.strip().casefold() == "owner:":
         await update.message.reply_text(HELP)
         return
+    if not is_owner:  # carry an unfinished booking over from the customer's previous message
+        text = memory.combine(chat_id, text)
     reference = f"G-{uuid4().hex[:8].upper()}"
     log.info("telegram: new request %s from %s", reference, "owner" if is_owner else "customer")
     try:
@@ -140,6 +144,8 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         log.exception("team error on %s", reference)
         await update.message.reply_text("Sorry, something went wrong. Please try again in a minute.")
         return
+    if not is_owner:
+        memory.update(chat_id, text, result)
 
     if "__interrupt__" not in result:
         await update.message.reply_text(result.get("reply", "Thanks! We'll get back to you."))
@@ -158,7 +164,8 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         log.exception("could not reach the owner (OWNER_CHAT_ID=%s)", OWNER_CHAT_ID)
     await update.message.reply_text(
         f"Thanks, {b['name']}! Request {reference} ({b['service']}, {b['day']} at {b['slot']}, "
-        f"Rs {b['price']}) is with the owner. You'll get the decision here.")
+        f"Rs {b['price']}) is with the owner. You'll get the decision here."
+        + (f"\n{result['note']}" if result.get("note") else ""))
 
 
 async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

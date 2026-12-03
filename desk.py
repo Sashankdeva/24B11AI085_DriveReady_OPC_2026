@@ -18,7 +18,7 @@ from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
 
 from app import ROOT, garage_model
-from team import build_team, owner_brief
+from team import BookingMemory, build_team, owner_brief
 from tools import SLOTS
 
 
@@ -41,6 +41,7 @@ class Desk:
         self.graph = build_team(database, self.model, connect)
         self.chats: dict[str, list[dict]] = {}
         self.requests: dict[str, Request] = {}
+        self.memory = BookingMemory()  # an unfinished booking per customer, completed by the next message
         self.lock = Lock()
 
     @property
@@ -67,6 +68,8 @@ class Desk:
         if owner_brief(text) is not None:
             self._say(customer, "assistant", "Owner requests go through the owner desk, not the customer chat.")
             return
+        if shown is None:  # typed in the chat, not sent by the booking form
+            text = self.memory.combine(customer, text)
         reference = f"G-{uuid4().hex[:8].upper()}"
         config = {"configurable": {"thread_id": reference}, "recursion_limit": 15}
         try:
@@ -78,6 +81,7 @@ class Desk:
             log.warning("Customer request %s failed with %s", reference, type(error).__name__)
             self._say(customer, "assistant", "Sorry, something went wrong. Please try again in a moment.")
             return
+        self.memory.update(customer, text, result)
         if result.get("__interrupt__"):
             details = result["__interrupt__"][0].value
             with self.lock:
@@ -85,7 +89,7 @@ class Desk:
             self._say(customer, "assistant",
                       f"Thanks, {details['name']}! Request {reference} ({details['service']}, "
                       f"{details['day']} at {details['slot']}, Rs {details['price']}) is with the owner. "
-                      "You'll see the decision here.")
+                      "You'll see the decision here." + (f" {result['note']}" if result.get("note") else ""))
         else:
             self._say(customer, "assistant", result.get("reply", "Sorry, I couldn't handle that."))
 

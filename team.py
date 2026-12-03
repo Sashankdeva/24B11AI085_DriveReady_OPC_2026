@@ -1,5 +1,6 @@
 import logging
 from pathlib import Path
+import time
 from typing import Literal, TypedDict
 
 from langgraph.checkpoint.memory import InMemorySaver
@@ -23,6 +24,33 @@ class TeamState(TypedDict, total=False):
     reply: str  # Specialists or the decline node produce it. The supervisor and terminal read it.
     invoice: str  # Only Operations writes it, after saving. The terminal and web app show it.
     next_role: Route  # The supervisor sets it. The router reads it.
+    follow_up: bool  # Reception sets it when a booking still needs details. The front door keeps the message.
+    note: str  # Reception's extra word to the customer, e.g. one service per booking. The front door shows it.
+
+
+class BookingMemory:
+    """Remembers each customer's unfinished booking for a few minutes, so a follow-up such as
+    "Pavan, XUV700" is read together with "oil change on Monday at 10am" sent just before.
+    Each request still runs in its own graph thread; only the customer's words are carried over."""
+
+    def __init__(self, minutes: int = 15):
+        self.seconds = minutes * 60
+        self.saved: dict[object, tuple[str, float]] = {}
+
+    def combine(self, customer, text: str) -> str:
+        earlier, when = self.saved.get(customer, ("", 0.0))
+        if earlier and time.monotonic() - when < self.seconds and not text.lstrip().casefold().startswith("book |"):
+            return f"{earlier}\n{text}"
+        return text
+
+    def update(self, customer, message: str, result: dict) -> None:
+        if result.get("follow_up"):
+            self.saved[customer] = (message[-800:], time.monotonic())
+        else:
+            self.saved.pop(customer, None)
+
+    def forget(self, customer) -> None:
+        self.saved.pop(customer, None)
 
 
 class Decision(BaseModel):
