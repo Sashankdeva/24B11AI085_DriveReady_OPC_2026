@@ -37,7 +37,7 @@ class Request(BaseModel):
     intent: Literal["booking", "question", "other"]
     name: str | None = Field(None, description="Customer's name, only if they gave it")
     car: str | None = Field(None, description="Car model, e.g. Swift")
-    service: str | None = Field(None, description="oil change, car wash or basic inspection")
+    service: str | None = Field(None, description="One of: " + ", ".join(SERVICES))
     day: str | None = Field(None, description="Date as YYYY-MM-DD, only if the customer gave a day")
     slot: str | None = Field(None, description="Time only, as 24-hour HH:MM, e.g. 14:00; never a date")
 
@@ -108,7 +108,7 @@ def marketing(brief: str, model=None) -> dict:
                 return {"reply": f"Draft for owner review: Book your next {service} with our garage. "
                                  "Ask garage reception about available appointments."}
         return {"reply": "Draft for owner review: Give your car a fresh start. "
-                         "Ask our garage about oil changes, car washes, and basic inspections. "
+                         "Ask our garage about oil changes, washes, inspections, brakes and more. "
                          "Contact reception to request a slot."}
     response = model.invoke([
         ("system", "You write short, warm social posts for Garage Desk, a car garage, for the owner to "

@@ -33,7 +33,8 @@ Sweet Crumbs keeps its orders only in the Sheet. Garage Desk keeps its record in
 
 ## How `bot.py` works
 
-- **Handlers:** `/start` and `/help` explain what to send, `/myid` shows your chat id, `/menu` lists prices (the "one extra"), and any other text goes to the team.
+- **Handlers:** `/start` and `/help` explain what to send, `/menu` lists the services and prices, `/times` shows the free times for the next three open days (or `/times YYYY-MM-DD`), `/book` shows how to book, `/myid` shows your chat id, and any other text goes to the team.
+- **Menu button:** at start-up the bot registers its commands with Telegram (`set_my_commands`), so they appear under the **Menu** button and when you type `/`.
 - **async:** the team is ordinary, slow code, so each handler runs it with `await asyncio.to_thread(...)`. One customer waiting for the model doesn't freeze the bot for everyone else.
 - **Owner approval:** when the graph pauses at `interrupt()`, the bot sends the owner the booking with **Approve** and **Decline** buttons. Each button carries `yes|G-XXXXXXXX`: the answer and the request's thread id. A tap resumes that thread with `Command(resume=True)` or `Command(resume=False)`, and the customer gets the invoice or the decline.
 - **Who is the owner:** only the chat id in `OWNER_CHAT_ID`. A customer who types `Owner: …` has that word removed, and a button tap from anyone else is ignored.

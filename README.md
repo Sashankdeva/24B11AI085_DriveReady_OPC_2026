@@ -2,7 +2,7 @@
 
 An AI front desk for a car garage, built over Days 1–9 of the One Person Company workshop. It answers questions about services, prices and policies, checks appointment times and prepares booking requests. The owner approves or declines each request, and only approved bookings are saved, with an invoice. On Day 8 a supervisor coordinates three roles: Reception, Operations and Marketing. On Day 9 customers reach the team on Telegram, the owner approves with one tap, and each approved booking is copied to a Google Sheet with the invoice emailed to the owner.
 
-**The business:** an oil change (Rs 1500), a car wash (Rs 500) and a basic inspection (Rs 800). Open Monday to Saturday, 09:00–17:00, with appointments at 09:00, 11:00 and 14:00.
+**The business:** seven services: an oil change (Rs 1500), a car wash (Rs 500), a basic inspection (Rs 800), a battery check (Rs 300), interior cleaning (Rs 900), wheel alignment (Rs 1200) and a brake service (Rs 1800). Open Monday to Saturday, 09:00–17:00, with appointments at 09:00, 10:00, 11:00, 12:00, 14:00, 15:00 and 16:00 (lunch at 13:00). The lists live in `SERVICES` and `SLOTS` in `tools.py`, and the bot, the web app and the validators all read them from there.
 
 ## What's where
 
@@ -45,7 +45,7 @@ Put your Groq key in `.env` as `GROQ_API_KEY`. Without a key, the Day 7–8 proj
 | `bot.py` | Telegram bot (Day 9): `.\.venv\Scripts\python.exe bot.py` |
 | `app.py` | Terminal app: `.\.venv\Scripts\python.exe app.py` |
 | `ui.py`, `desk.py` | Web app (extra, beyond the course): `.\.venv\Scripts\python.exe -m streamlit run ui.py` |
-| `garage_faq.txt` | The 15 garage facts searched by `search_faq` |
+| `garage_faq.txt` | The 16 garage facts searched by `search_faq` |
 | `tests.csv`, `policy_tests.csv` | The customer test questions |
 
 ### Web app

@@ -3,7 +3,8 @@ sunday | The garage is closed on Sundays.
 oil-change-price | The sample price for an oil change is Rs 1500.
 wash-price | The sample price for a car wash is Rs 500.
 inspection-price | The sample price for a basic inspection is Rs 800.
-booking-times | The garage offers three appointment times: 09:00, 11:00, and 14:00.
+other-prices | Other services and sample prices: battery check Rs 300, interior cleaning Rs 900, wheel alignment Rs 1200 and brake service Rs 1800.
+booking-times | The garage offers seven appointment times: 09:00, 10:00, 11:00, 12:00, 14:00, 15:00 and 16:00. There is a lunch break at 13:00.
 slot-availability | Each date and time can hold one confirmed appointment. Reception checks the schedule before offering approval.
 car-details | Provide your name, car model, requested service, date, and preferred time when booking.
 approval | The garage owner reviews each booking before it is confirmed and saved.

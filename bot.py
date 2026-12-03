@@ -5,6 +5,7 @@ Day 8 team from team.py. Run it with:  .\\.venv\\Scripts\\python.exe bot.py
 """
 
 import asyncio
+from datetime import date, timedelta
 import logging
 import os
 from uuid import uuid4
@@ -12,12 +13,12 @@ from uuid import uuid4
 from dotenv import load_dotenv
 from langgraph.errors import GraphRecursionError
 from langgraph.types import Command
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram import BotCommand, InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonCommands, Update
 from telegram.ext import Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler, filters
 
 from app import ROOT, garage_model
-import agents
 from team import build_team, owner_brief
+from tools import SERVICES, SLOTS, free_slots
 
 load_dotenv(ROOT / ".env")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s",
@@ -27,11 +28,55 @@ logging.getLogger("httpx").setLevel(logging.WARNING)  # hide Telegram's polling 
 log = logging.getLogger("garage")
 _owner = os.getenv("OWNER_CHAT_ID", "").strip()
 OWNER_CHAT_ID = int(_owner) if _owner.lstrip("-").isdigit() else 0  # from /myid on the owner's phone; 0 until then
-graph = build_team(ROOT / "data" / "garage.sqlite3", garage_model(), connect=True)
+DATABASE = ROOT / "data" / "garage.sqlite3"
+graph = build_team(DATABASE, garage_model(), connect=True)
 pending: dict[str, int] = {}  # reference (= thread id) -> the customer's chat id
-HELP = ("Ask about services, prices, times or policies, or book like this:\n"
-        "book | name | car model | service | YYYY-MM-DD | HH:MM\n"
-        "Services: oil change, car wash, basic inspection. Times: 09:00, 11:00, 14:00.")
+HELP = ("Ask me about services, prices, times or policies, or ask to book in your own words.\n\n"
+        "/menu - services and prices\n"
+        "/times - free times for the next few days (or /times YYYY-MM-DD)\n"
+        "/book - how to book\n"
+        "/myid - your chat id\n"
+        "/help - this message")
+COMMANDS = [  # what Telegram lists under the Menu button and when you type "/"
+    BotCommand("menu", "Services and prices"),
+    BotCommand("times", "Free appointment times"),
+    BotCommand("book", "How to book a service"),
+    BotCommand("help", "What I can do"),
+    BotCommand("myid", "Show your chat id"),
+]
+
+
+def menu_text() -> str:
+    lines = [f"- {service.title()}: Rs {price}" for service, price in SERVICES.items()]
+    return ("Garage Desk services\n" + "\n".join(lines) +
+            f"\n\nOpen Monday to Saturday, 09:00-17:00.\nAppointment times: {', '.join(SLOTS)}.")
+
+
+def times_text(day: date | None = None) -> str:
+    """Free times on one day, or on the next three open days."""
+    if day is not None:
+        slots = free_slots(DATABASE, day)
+        if day.weekday() == 6:
+            return f"{day:%a %d %b}: the garage is closed on Sundays."
+        return f"{day:%a %d %b}: " + (", ".join(slots) if slots else "no free times (past or fully booked)")
+    lines, day = [], date.today()
+    while len(lines) < 3:
+        slots = free_slots(DATABASE, day)
+        if slots:
+            lines.append(f"{day:%a %d %b}: {', '.join(slots)}")
+        day += timedelta(days=1)
+    return "Free times\n" + "\n".join(lines) + "\n\nFor another day: /times YYYY-MM-DD"
+
+
+def book_text() -> str:
+    example_day = date.today() + timedelta(days=1)
+    if example_day.weekday() == 6:
+        example_day += timedelta(days=1)
+    return ("Send your name, car model, service, day and time in one message, for example:\n"
+            "I'm Ravi, oil change for my Swift on Friday at 10am\n\n"
+            "Or use the exact form:\n"
+            f"book | Ravi | Swift | oil change | {example_day} | 10:00\n\n"
+            "The owner approves every booking, and you get the invoice here.")
 
 
 def run_team(payload, reference: str) -> dict:
@@ -41,6 +86,7 @@ def run_team(payload, reference: str) -> dict:
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    log.info("telegram: /start or /help")
     await update.message.reply_text("Hi! I'm the Garage Desk helper.\n" + HELP)
 
 
@@ -50,7 +96,25 @@ async def myid(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def menu(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    await update.message.reply_text(agents.reception("services", ROOT / "data" / "garage.sqlite3")["reply"])
+    log.info("telegram: /menu")
+    await update.message.reply_text(menu_text())
+
+
+async def times(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    log.info("telegram: /times %s", " ".join(context.args or []))
+    day = None
+    if context.args:
+        try:
+            day = date.fromisoformat(context.args[0])
+        except ValueError:
+            await update.message.reply_text("Write the date as YYYY-MM-DD, for example /times 2026-12-05.")
+            return
+    await update.message.reply_text(times_text(day))
+
+
+async def book(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    log.info("telegram: /book")
+    await update.message.reply_text(book_text())
 
 
 async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -123,14 +187,23 @@ async def on_error(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
     log.error("telegram error: %s", context.error)
 
 
+async def register_commands(app: Application) -> None:
+    """Tell Telegram the commands, so they appear under the Menu button and when typing "/"."""
+    await app.bot.set_my_commands(COMMANDS)
+    await app.bot.set_chat_menu_button(menu_button=MenuButtonCommands())
+    log.info("telegram: %d commands registered", len(COMMANDS))
+
+
 def main() -> None:
     if not OWNER_CHAT_ID:
         log.warning("OWNER_CHAT_ID is not set: send /myid from the owner's phone and add it to .env")
-    app = Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"]).build()
+    app = Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"]).post_init(register_commands).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", start))
     app.add_handler(CommandHandler("myid", myid))
     app.add_handler(CommandHandler("menu", menu))
+    app.add_handler(CommandHandler("times", times))
+    app.add_handler(CommandHandler("book", book))
     app.add_handler(CallbackQueryHandler(on_button))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_message))
     app.add_error_handler(on_error)

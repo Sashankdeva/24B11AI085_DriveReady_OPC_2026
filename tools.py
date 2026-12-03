@@ -15,8 +15,16 @@ from pydantic import BaseModel, ConfigDict, field_validator
 
 ROOT = Path(__file__).resolve().parent
 log = logging.getLogger("garage")
-SERVICES = {"oil change": 1500, "car wash": 500, "basic inspection": 800}
-SLOTS = ("09:00", "11:00", "14:00")
+SERVICES = {
+    "oil change": 1500,
+    "car wash": 500,
+    "basic inspection": 800,
+    "battery check": 300,
+    "interior cleaning": 900,
+    "wheel alignment": 1200,
+    "brake service": 1800,
+}
+SLOTS = ("09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00")  # 13:00 is the lunch break
 FAQS = {
     "hours": "Garage Desk is open Monday to Saturday, 09:00 to 17:00, and closed on Sundays.",
     "cancellation": "To cancel an approved booking, contact the garage owner.",
@@ -45,7 +53,7 @@ class Booking(BaseModel):
     def menu_service(cls, value: str) -> str:
         service = value.lower()
         if service not in SERVICES:
-            raise ValueError("Choose oil change, car wash, or basic inspection.")
+            raise ValueError(f"Choose one of: {', '.join(SERVICES)}.")
         return service
 
     @property
@@ -77,6 +85,23 @@ def slot_taken(database: Path, booking: Booking) -> bool:
             "SELECT 1 FROM bookings WHERE day = ? AND slot = ?",
             (booking.day.isoformat(), booking.slot_label),
         ).fetchone() is not None
+
+
+def free_slots(database: Path, day: date) -> list[str]:
+    """Offered times on a day that are still free: not booked, not past, and never on a Sunday."""
+    now = datetime.now()
+    if day < now.date() or day.weekday() == 6:
+        return []
+    taken: set[str] = set()
+    if database.is_file():
+        with closing(sqlite3.connect(database)) as connection:
+            try:
+                taken = {row[0] for row in connection.execute(
+                    "SELECT slot FROM bookings WHERE day = ?", (day.isoformat(),))}
+            except sqlite3.OperationalError:  # no bookings table yet
+                pass
+    return [slot for slot in SLOTS if slot not in taken
+            and (day > now.date() or time.fromisoformat(slot) > now.time())]
 
 
 def save_booking(database: Path, reference: str, booking: Booking) -> bool:
@@ -114,7 +139,8 @@ def get_price(service: str) -> str:
     """Look up the fixed price in rupees for one garage service.
 
     Args:
-        service: "oil change", "car wash" or "basic inspection"
+        service: "oil change", "car wash", "basic inspection", "battery check",
+            "interior cleaning", "wheel alignment" or "brake service"
     """
     name = service.strip().casefold()
     if name not in SERVICES:
